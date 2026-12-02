@@ -1,0 +1,283 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Design tokens ─────────────────────────
+   One palette for the whole app. Gold is an accent, never a large fill.
+   Use the token utilities (bg-primary, text-ink, border-line …) instead of hex. */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Noto Sans Devanagari", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, "Segoe UI",
+    "Noto Sans Devanagari", sans-serif;
+
+  --color-ink: #0f172a;          /* primary text, dark surfaces */
+  --color-ink-soft: #1e293b;
+  --color-muted: #64748b;        /* secondary text */
+  --color-subtle: #94a3b8;
+  --color-line: #e2e8f0;         /* borders */
+  --color-line-strong: #cbd5e1;
+  --color-canvas: #f8fafc;       /* page background */
+  --color-surface: #ffffff;
+
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-soft: #eff6ff;
+
+  --color-accent: #d4a853;       /* gold accent */
+  --color-accent-soft: #fbf5e6;
+
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+
+  --shadow-xs: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.06);
+  --shadow-raised: 0 4px 6px -2px rgb(15 23 42 / 0.05), 0 12px 24px -6px rgb(15 23 42 / 0.10);
+  --shadow-pop: 0 10px 30px -10px rgb(15 23 42 / 0.25), 0 4px 10px -4px rgb(15 23 42 / 0.08);
+
+  --radius-card: 0.875rem;
+
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.35s ease-out both;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-shake: shake 0.4s cubic-bezier(.36, .07, .19, .97) both;
+
+  @keyframes shake {
+    10%, 90% { transform: translateX(-1px); }
+    20%, 80% { transform: translateX(2px); }
+    30%, 50%, 70% { transform: translateX(-4px); }
+    40%, 60% { transform: translateX(4px); }
+  }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes shimmer {
+    0%   { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
+  @keyframes text-pan {
+    from { background-position: 0% 50%; }
+    to   { background-position: 100% 50%; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+}
+
+/* ───────────────────────── Base ───────────────────────── */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight text-ink;
+  }
+  ::selection {
+    @apply bg-primary/15;
+  }
+  /* Keyboard focus is always visible; mouse clicks don't leave rings behind */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  [hidden] { display: none !important; }
+}
+
+/* ───────────────────────── Components ─────────────────────────
+   Reusable building blocks; combine with utilities for one-off tweaks. */
+@layer components {
+  .container-app {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold
+      transition-all duration-200 ease-out select-none
+      disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-lg { @apply px-5 py-3 text-[0.95rem]; }
+  .btn-sm { @apply px-3 py-1.5 text-xs; }
+  .btn:active { transform: scale(0.98); }
+  .btn svg { transition: transform .25s cubic-bezier(.22, 1, .36, 1); }
+  .btn:hover .lucide-arrow-right { transform: translateX(3px); }
+  .btn-primary {
+    @apply relative overflow-hidden bg-primary text-white shadow-xs hover:bg-primary-hover hover:shadow-raised;
+  }
+  /* Light sweep across primary buttons on hover */
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.28) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform .75s ease;
+  }
+  .btn-primary:hover::after { transform: translateX(120%); }
+  .btn-secondary {
+    @apply border border-line bg-surface text-ink shadow-xs hover:border-line-strong hover:bg-canvas;
+  }
+  .btn-ghost {
+    @apply text-muted hover:bg-slate-100 hover:text-ink;
+  }
+  .btn-dark {
+    @apply bg-ink text-white hover:bg-ink-soft;
+  }
+  .btn-danger {
+    @apply border border-red-200 bg-surface text-danger hover:bg-red-50;
+  }
+
+  /* Surfaces */
+  .card {
+    @apply rounded-[var(--radius-card)] border border-line bg-surface shadow-card;
+  }
+  /* Lift on hover (pointer devices only, so taps don't leave cards "stuck" raised) */
+  .card-hover {
+    transition: transform .35s cubic-bezier(.22, 1, .36, 1), box-shadow .35s ease, border-color .35s ease;
+  }
+  @media (hover: hover) {
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-pop);
+      border-color: rgb(37 99 235 / 0.22);
+    }
+  }
+
+  /* Soft light that follows the pointer (position set by ui/spotlight.js) */
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+  }
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .35s ease;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(37 99 235 / 0.09), transparent 65%);
+  }
+  .spotlight-gold::before {
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(212 168 83 / 0.14), transparent 65%);
+  }
+  @media (hover: hover) {
+    .spotlight:hover::before { opacity: 1; }
+  }
+
+  /* Icon tiles: a small springy pop when their card is hovered */
+  .icon-pop {
+    transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), background-color .3s, color .3s, box-shadow .3s;
+  }
+  @media (hover: hover) {
+    .group:hover .icon-pop { transform: scale(1.1) rotate(-6deg); }
+  }
+
+  /* Children fade up one after another (dashboards, tile rows) */
+  .stagger > * {
+    animation: fade-up .55s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .stagger > :nth-child(2) { animation-delay: 60ms; }
+  .stagger > :nth-child(3) { animation-delay: 120ms; }
+  .stagger > :nth-child(4) { animation-delay: 180ms; }
+  .stagger > :nth-child(5) { animation-delay: 240ms; }
+  .stagger > :nth-child(6) { animation-delay: 300ms; }
+  .stagger > :nth-child(n+7) { animation-delay: 360ms; }
+
+  /* Gradient headline text that drifts slowly */
+  .text-pan {
+    background-size: 200% auto;
+    animation: text-pan 7s ease-in-out infinite alternate;
+  }
+
+  /* Animated underline for text links on dark/light backgrounds */
+  .link-anim {
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+    transition: background-size .3s ease, color .2s;
+  }
+  .link-anim:hover { background-size: 100% 1px; }
+
+  /* FAQ answer slides in when opened */
+  details[open] > .faq-body {
+    animation: fade-up .35s cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  /* Text helpers */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary;
+  }
+  .page-title {
+    @apply font-display text-2xl font-bold tracking-tight text-ink sm:text-[1.75rem];
+  }
+  .page-subtitle {
+    @apply mt-1 text-sm text-muted;
+  }
+
+  /* Forms */
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+  .field-input {
+    @apply w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-ink shadow-xs
+      transition-colors placeholder:text-subtle
+      focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10;
+  }
+
+  /* Loading placeholder */
+  .skeleton {
+    @apply animate-shimmer rounded-md;
+    background-color: #eef2f7;
+    background-image: linear-gradient(90deg, #eef2f7 0px, #f8fafc 120px, #eef2f7 240px);
+    background-size: 800px 100%;
+  }
+
+  /* Decorative backgrounds */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgb(15 23 42 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(15 23 42 / 0.045) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .bg-grid-dark {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+}
+
+/* Reveal-on-scroll (see components/ui/Reveal.jsx) */
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1); }
+.reveal.is-visible { opacity: 1; transform: none; }
+/* A connector line that draws itself left to right */
+.reveal.reveal-line { opacity: 1; transform: scaleX(0); transform-origin: left; transition: transform 1.4s cubic-bezier(.22,1,.36,1) .2s; }
+.reveal.reveal-line.is-visible { transform: scaleX(1); }
+
+/* Table rows fade their highlight instead of snapping */
+tbody tr { transition: background-color .15s ease; }
+
+/* Respect reduced-motion preferences everywhere */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal, .reveal.reveal-line { opacity: 1; transform: none; }
+  .card-hover:hover, .group:hover .icon-pop { transform: none !important; }
+}
